@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ログイン</title>
+</head>
+<body>
+
+<h2>ログイン</h2>
+
+<input id="userId" placeholder="ユーザーID"><br>
+<input id="password" type="password" placeholder="パスワード"><br>
+
+<button onclick="signUp()">新規登録</button>
+<button onclick="login()">ログイン</button>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script>
+const supabase = window.supabase.createClient(
+  "https://あなたのURL.supabase.co",
+  "公開キー"
+);
+
+// ID → 擬似メール変換
+function toEmail(id) {
+  return id + "@school.local";
+}
+
+// 新規登録
+async function signUp() {
+  const id = document.getElementById("userId").value;
+  const password = document.getElementById("password").value;
+
+  const { data, error } = await supabase.auth.signUp({
+    email: toEmail(id),
+    password: password
+  });
+
+  if (error) {
+    alert("登録失敗: " + error.message);
+  } else {
+    alert("登録成功");
+  }
+}
+
+// ログイン
+async function login() {
+  const id = document.getElementById("userId").value;
+  const password = document.getElementById("password").value;
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: toEmail(id),
+    password: password
+  });
+
+  if (error) {
+    alert("ログイン失敗: " + error.message);
+  } else {
+    alert("ログイン成功");
+    location.href = "home.html";
+  }
+}
+</script>
+
+</body>
+</html>
