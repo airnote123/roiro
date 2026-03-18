@@ -19,36 +19,62 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const supabase = window.supabase.createClient(
-  "https://qbxqofwvivpnyxdgarvc.supabase.co",
-  "sb_publishable_U5vecRv7SnIReoJUMCAOqw_lbqUDZXx"
-);
+let supabase;
+
+// 初期化（ここで失敗すると全部止まる）
+try {
+  supabase = window.supabase.createClient(
+    "https://qbxqofwvivpnyxdgarvc.supabase.co",
+    "sb_publishable_U5vecRv7SnIReoJUMCAOqw_lbqUDZXx"
+  );
+} catch(e) {
+  document.getElementById("msg").textContent = "初期化エラー：" + e.message;
+}
 
 // ID→メール
 function toEmail(id){
   return id + "@school.local";
 }
 
-// ボタンイベント（重要：onclickやめる）
+// ログイン処理
 document.getElementById("loginBtn").addEventListener("click", async () => {
 
-  const id = document.getElementById("userId").value;
-  const password = document.getElementById("password").value;
+  try {
+    const id = document.getElementById("userId").value;
+    const password = document.getElementById("password").value;
 
-  console.log("クリックされた"); // ←確認用
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: toEmail(id),
+      password: password
+    });
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: toEmail(id),
-    password: password
-  });
+    if(error){
+      document.getElementById("msg").textContent = "失敗：" + error.message;
+      return;
+    }
 
-  if(error){
-    document.getElementById("msg").textContent = "失敗：" + error.message;
-    return;
+    document.getElementById("msg").textContent = "成功！";
+
+  } catch(e) {
+    document.getElementById("msg").textContent = "実行エラー：" + e.message;
   }
-
-  document.getElementById("msg").textContent = "成功！";
 });
+
+// 自動ログイン（エラー防止版）
+async function autoLogin(){
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if(!user) return;
+
+    document.getElementById("msg").textContent = "自動ログイン済み";
+
+  } catch(e) {
+    console.log("自動ログインエラー:", e.message);
+  }
+}
+
+autoLogin();
 </script>
 
 </body>
