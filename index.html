@@ -8,43 +8,27 @@
 
 <h2>ログイン</h2>
 
-<input id="userId" placeholder="ユーザーID"><br>
+<input id="userId" placeholder="ID"><br>
 <input id="password" type="password" placeholder="パスワード"><br>
 
-<button onclick="signUp()">新規登録</button>
 <button onclick="login()">ログイン</button>
+
+<p id="msg"></p>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
 <script>
 const supabase = window.supabase.createClient(
-  "https://あなたのURL.supabase.co",
-  "公開キー"
+  "https://qbxqofwvivpnyxdgarvc.supabase.co",
+  "sb_publishable_U5vecRv7SnIReoJUMCAOqw_lbqUDZXx"
 );
 
-// ID → 擬似メール変換
-function toEmail(id) {
+// ID → メール変換
+function toEmail(id){
   return id + "@school.local";
 }
 
-// 新規登録
-async function signUp() {
-  const id = document.getElementById("userId").value;
-  const password = document.getElementById("password").value;
-
-  const { data, error } = await supabase.auth.signUp({
-    email: toEmail(id),
-    password: password
-  });
-
-  if (error) {
-    alert("登録失敗: " + error.message);
-  } else {
-    alert("登録成功");
-  }
-}
-
 // ログイン
-async function login() {
+async function login(){
   const id = document.getElementById("userId").value;
   const password = document.getElementById("password").value;
 
@@ -53,12 +37,26 @@ async function login() {
     password: password
   });
 
-  if (error) {
-    alert("ログイン失敗: " + error.message);
-  } else {
-    alert("ログイン成功");
-    location.href = "home.html";
+  if(error){
+    document.getElementById("msg").textContent = "ログイン失敗：" + error.message;
+    return;
   }
+
+  // ユーザー情報取得
+  const user = data.user;
+
+  const { data: userData } = await supabase
+    .from("users")
+    .select("*")
+    .eq("id", user.id)
+    .single();
+
+  // 確認表示
+  document.getElementById("msg").textContent =
+    "ログイン成功： " + userData.name + "（" + userData.class + "）";
+
+  // 本番は遷移
+  // location.href = "home.html";
 }
 </script>
 
