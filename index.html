@@ -2,119 +2,40 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>ロイロ風システム</title>
-
-<style>
-body {
-  margin: 0;
-  font-family: sans-serif;
-  background: #f4f6f9;
-}
-
-/* ヘッダー */
-.header {
-  background: #2f80ed;
-  color: white;
-  padding: 15px;
-  font-size: 18px;
-  font-weight: bold;
-}
-
-/* 中央カード */
-.container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 80vh;
-}
-
-.card {
-  background: white;
-  padding: 30px;
-  border-radius: 12px;
-  width: 300px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
-
-/* 入力 */
-input {
-  width: 100%;
-  padding: 10px;
-  margin-top: 10px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-}
-
-/* ボタン */
-button {
-  width: 100%;
-  padding: 10px;
-  margin-top: 15px;
-  background: #2f80ed;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #1366d6;
-}
-
-/* ホーム */
-.home {
-  padding: 20px;
-}
-
-.user-box {
-  background: white;
-  padding: 15px;
-  border-radius: 10px;
-  margin-bottom: 15px;
-}
-
-</style>
+<title>ログイン</title>
 </head>
 
 <body>
 
-<div class="header">ロイロ風システム</div>
+<h2>ログイン</h2>
 
-<div class="container" id="loginPage">
-  <div class="card">
-    <h3>ログイン</h3>
+<input id="userId" placeholder="ID"><br>
+<input id="password" type="password" placeholder="パスワード"><br>
 
-    <input id="userId" placeholder="ID">
-    <input id="password" type="password" placeholder="パスワード">
+<button id="loginBtn">ログイン</button>
 
-    <button onclick="login()">ログイン</button>
+<p id="msg"></p>
 
-    <p id="msg"></p>
-  </div>
-</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<div id="homePage" style="display:none;">
-  <div class="home">
-    <div class="user-box" id="userInfo"></div>
-    <button onclick="logout()">ログアウト</button>
-  </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
 <script>
 const supabase = window.supabase.createClient(
   "https://qbxqofwvivpnyxdgarvc.supabase.co",
   "sb_publishable_U5vecRv7SnIReoJUMCAOqw_lbqUDZXx"
 );
 
+// ID→メール
 function toEmail(id){
   return id + "@school.local";
 }
 
-// ログイン
-async function login(){
+// ボタンイベント（重要：onclickやめる）
+document.getElementById("loginBtn").addEventListener("click", async () => {
+
   const id = document.getElementById("userId").value;
   const password = document.getElementById("password").value;
+
+  console.log("クリックされた"); // ←確認用
 
   const { data, error } = await supabase.auth.signInWithPassword({
     email: toEmail(id),
@@ -122,39 +43,12 @@ async function login(){
   });
 
   if(error){
-    document.getElementById("msg").textContent = error.message;
+    document.getElementById("msg").textContent = "失敗：" + error.message;
     return;
   }
 
-  loadUser();
-}
-
-// ユーザー取得
-async function loadUser(){
-  const { data: { user } } = await supabase.auth.getUser();
-
-  const { data } = await supabase
-    .from("users")
-    .select("*")
-    .eq("id", user.id)
-    .single();
-
-  document.getElementById("userInfo").innerHTML =
-    "<b>" + data.name + "</b><br>" +
-    "クラス：" + data.class;
-
-  document.getElementById("loginPage").style.display = "none";
-  document.getElementById("homePage").style.display = "block";
-}
-
-// ログアウト
-async function logout(){
-  await supabase.auth.signOut();
-  location.reload();
-}
-
-// 自動ログイン
-loadUser();
+  document.getElementById("msg").textContent = "成功！";
+});
 </script>
 
 </body>
