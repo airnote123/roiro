@@ -2,18 +2,103 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>ログイン</title>
+<title>ロイロ風システム</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: sans-serif;
+  background: #f4f6f9;
+}
+
+/* ヘッダー */
+.header {
+  background: #2f80ed;
+  color: white;
+  padding: 15px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+/* 中央カード */
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 80vh;
+}
+
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  width: 300px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* 入力 */
+input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+/* ボタン */
+button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 15px;
+  background: #2f80ed;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1366d6;
+}
+
+/* ホーム */
+.home {
+  padding: 20px;
+}
+
+.user-box {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+</style>
 </head>
+
 <body>
 
-<h2>ログイン</h2>
+<div class="header">ロイロ風システム</div>
 
-<input id="userId" placeholder="ID"><br>
-<input id="password" type="password" placeholder="パスワード"><br>
+<div class="container" id="loginPage">
+  <div class="card">
+    <h3>ログイン</h3>
 
-<button onclick="login()">ログイン</button>
+    <input id="userId" placeholder="ID">
+    <input id="password" type="password" placeholder="パスワード">
 
-<p id="msg"></p>
+    <button onclick="login()">ログイン</button>
+
+    <p id="msg"></p>
+  </div>
+</div>
+
+<div id="homePage" style="display:none;">
+  <div class="home">
+    <div class="user-box" id="userInfo"></div>
+    <button onclick="logout()">ログアウト</button>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
 <script>
@@ -22,7 +107,6 @@ const supabase = window.supabase.createClient(
   "sb_publishable_U5vecRv7SnIReoJUMCAOqw_lbqUDZXx"
 );
 
-// ID → メール変換
 function toEmail(id){
   return id + "@school.local";
 }
@@ -38,26 +122,39 @@ async function login(){
   });
 
   if(error){
-    document.getElementById("msg").textContent = "ログイン失敗：" + error.message;
+    document.getElementById("msg").textContent = error.message;
     return;
   }
 
-  // ユーザー情報取得
-  const user = data.user;
+  loadUser();
+}
 
-  const { data: userData } = await supabase
+// ユーザー取得
+async function loadUser(){
+  const { data: { user } } = await supabase.auth.getUser();
+
+  const { data } = await supabase
     .from("users")
     .select("*")
     .eq("id", user.id)
     .single();
 
-  // 確認表示
-  document.getElementById("msg").textContent =
-    "ログイン成功： " + userData.name + "（" + userData.class + "）";
+  document.getElementById("userInfo").innerHTML =
+    "<b>" + data.name + "</b><br>" +
+    "クラス：" + data.class;
 
-  // 本番は遷移
-  // location.href = "home.html";
+  document.getElementById("loginPage").style.display = "none";
+  document.getElementById("homePage").style.display = "block";
 }
+
+// ログアウト
+async function logout(){
+  await supabase.auth.signOut();
+  location.reload();
+}
+
+// 自動ログイン
+loadUser();
 </script>
 
 </body>
