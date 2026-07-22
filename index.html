@@ -1,81 +1,84 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<title>ログイン</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>音楽再生ページ</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            padding: 50px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 10px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .stop-btn {
+            background-color: #f44336;
+        }
+        .stop-btn:hover {
+            background-color: #da190b;
+        }
+    </style>
 </head>
-
 <body>
 
-<h2>ログイン</h2>
+    <div class="container">
+        <h2>BGM再生プレイヤー</h2>
+        <p>下のボタンを使って音楽の再生・停止ができます。</p>
 
-<input id="userId" placeholder="ID"><br>
-<input id="password" type="password" placeholder="パスワード"><br>
+        <!-- オーディオタグ -->
+        <!-- srcの部分にご自身の音楽ファイルのパス（URLまたはファイル名）を指定してください -->
+        <audio id="bgm" loop>
+            <source src="your-music-file.mp3" type="audio/mp3">
+            お使いのブラウザはオーディオタグに対応していません。
+        </audio>
 
-<button id="loginBtn">ログイン</button>
+        <div>
+            <button onclick="playMusic()">再生する</button>
+            <button class="stop-btn" onclick="stopMusic()">停止する</button>
+        </div>
+    </div>
 
-<p id="msg"></p>
+    <script>
+        const audio = document.getElementById('bgm');
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        // 再生関数
+        function playMusic() {
+            audio.play().then(() => {
+                console.log("再生を開始しました");
+            }).catch(error => {
+                console.log("自動再生がブロックされました:", error);
+                alert("ブラウザの設定により自動再生がブロックされました。ボタンを押して再生してください。");
+            });
+        }
 
-<script>
-let supabase;
-
-// 初期化（ここで失敗すると全部止まる）
-try {
-  supabase = window.supabase.createClient(
-    "https://qbxqofwvivpnyxdgarvc.supabase.co",
-    "sb_publishable_U5vecRv7SnIReoJUMCAOqw_lbqUDZXx"
-  );
-} catch(e) {
-  document.getElementById("msg").textContent = "初期化エラー：" + e.message;
-}
-
-// ID→メール
-function toEmail(id){
-  return id + "@school.local";
-}
-
-// ログイン処理
-document.getElementById("loginBtn").addEventListener("click", async () => {
-
-  try {
-    const id = document.getElementById("userId").value;
-    const password = document.getElementById("password").value;
-
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: toEmail(id),
-      password: password
-    });
-
-    if(error){
-      document.getElementById("msg").textContent = "失敗：" + error.message;
-      return;
-    }
-
-    document.getElementById("msg").textContent = "成功！";
-
-  } catch(e) {
-    document.getElementById("msg").textContent = "実行エラー：" + e.message;
-  }
-});
-
-// 自動ログイン（エラー防止版）
-async function autoLogin(){
-  try {
-    const { data: { user } } = await supabase.auth.getUser();
-
-    if(!user) return;
-
-    document.getElementById("msg").textContent = "自動ログイン済み";
-
-  } catch(e) {
-    console.log("自動ログインエラー:", e.message);
-  }
-}
-
-autoLogin();
-</script>
+        // 停止関数
+        function stopMusic() {
+            audio.pause();
+            audio.currentTime = 0; // 最初に巻き戻す場合
+        }
+    </script>
 
 </body>
 </html>
